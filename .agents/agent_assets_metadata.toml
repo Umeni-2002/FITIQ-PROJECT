@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "YMGnvCrAIv4mQgrbL4avd"
+uri = "file://docs/FitIQ-Project-Document.md"
+type = "text"
+title = "FitIQ Project Document"
+
+[[outputs]]
+id = "foijaa_d9j_WJK7LoF8SH"
+uri = "file://exports/fitiq-project.zip"
+type = "unspecified"
+title = "FitIQ Project Zip"

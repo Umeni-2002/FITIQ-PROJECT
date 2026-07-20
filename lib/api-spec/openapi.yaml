@@ -1,0 +1,318 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: FitIQ API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: chat
+    description: Conversational AI coaching
+  - name: session
+    description: Session generation
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /chat/message:
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a chat message and get a coaching response
+      description: >
+        Accepts a user message and conversation history. Uses rule-based NLU to
+        extract workout parameters (muscles, equipment, level, goal). Returns a
+        bot reply and — once all required fields are known — a structured
+        workout session embedded in the response.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatMessageInput"
+      responses:
+        "200":
+          description: Bot reply with optional workout session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /session/generate:
+    post:
+      operationId: generateSession
+      tags: [session]
+      summary: Generate a structured workout session from explicit inputs
+      description: >
+        Accepts fully specified workout parameters (muscles, equipment, level,
+        goal) and returns a complete structured workout session with warm-up,
+        main exercises, superset, and cool-down.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "200":
+          description: Generated workout session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutSession"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /session/options:
+    get:
+      operationId: getSessionOptions
+      tags: [session]
+      summary: Get all selectable options for the Session Generator
+      description: >
+        Returns the full taxonomy of muscle groups, equipment list, experience
+        levels, and goals used to populate the Session Generator form.
+      responses:
+        "200":
+          description: Available options
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionOptions"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    # ─── Chat ────────────────────────────────────────────────────────────────
+
+    ChatMessage:
+      type: object
+      description: A single turn in the conversation
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - role
+        - content
+        - timestamp
+
+    ExtractedContext:
+      type: object
+      description: Workout parameters extracted so far from the conversation
+      properties:
+        muscles:
+          type: ["array", "null"]
+          items:
+            type: string
+        equipment:
+          type: ["array", "null"]
+          items:
+            type: string
+        level:
+          type: ["string", "null"]
+        goal:
+          type: ["string", "null"]
+      required:
+        - muscles
+        - equipment
+        - level
+        - goal
+
+    ChatMessageInput:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 1
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+        context:
+          $ref: "#/components/schemas/ExtractedContext"
+      required:
+        - message
+        - history
+        - context
+
+    ChatResponse:
+      type: object
+      properties:
+        reply:
+          type: string
+          description: The bot's natural-language reply
+        updatedContext:
+          $ref: "#/components/schemas/ExtractedContext"
+        session:
+          description: Present only when all required parameters have been extracted
+          oneOf:
+            - $ref: "#/components/schemas/WorkoutSession"
+            - type: "null"
+      required:
+        - reply
+        - updatedContext
+        - session
+
+    # ─── Session ─────────────────────────────────────────────────────────────
+
+    SessionInput:
+      type: object
+      properties:
+        muscles:
+          type: array
+          items:
+            type: string
+          minItems: 1
+        equipment:
+          type: array
+          items:
+            type: string
+        level:
+          type: string
+          enum: [any, beginner, intermediate, expert]
+        goal:
+          type: string
+          enum: [weight_loss, muscle_gain, strength, endurance, general_fitness]
+      required:
+        - muscles
+        - equipment
+        - level
+        - goal
+
+    Exercise:
+      type: object
+      properties:
+        name:
+          type: string
+        sets:
+          type: integer
+        reps:
+          type: string
+          description: e.g. "10-12" or "30 sec"
+        rest:
+          type: string
+          description: e.g. "60 sec"
+        injuryRisk:
+          type: string
+          description: Muscle/exercise-specific injury risk note
+        prehab:
+          type: string
+          description: Matching prehab or mobility tip
+      required:
+        - name
+        - sets
+        - reps
+        - rest
+        - injuryRisk
+        - prehab
+
+    SupersetPair:
+      type: object
+      properties:
+        exerciseA:
+          $ref: "#/components/schemas/Exercise"
+        exerciseB:
+          $ref: "#/components/schemas/Exercise"
+        rounds:
+          type: integer
+      required:
+        - exerciseA
+        - exerciseB
+        - rounds
+
+    WorkoutSession:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Short descriptive title e.g. "Beginner Chest — Dumbbells"
+        warmUp:
+          type: array
+          items:
+            $ref: "#/components/schemas/Exercise"
+        mainExercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/Exercise"
+        superset:
+          $ref: "#/components/schemas/SupersetPair"
+        coolDown:
+          type: array
+          items:
+            $ref: "#/components/schemas/Exercise"
+      required:
+        - title
+        - warmUp
+        - mainExercises
+        - superset
+        - coolDown
+
+    SessionOptions:
+      type: object
+      properties:
+        muscles:
+          type: array
+          items:
+            type: string
+        equipment:
+          type: array
+          items:
+            type: string
+        levels:
+          type: array
+          items:
+            type: string
+        goals:
+          type: array
+          items:
+            type: string
+      required:
+        - muscles
+        - equipment
+        - levels
+        - goals

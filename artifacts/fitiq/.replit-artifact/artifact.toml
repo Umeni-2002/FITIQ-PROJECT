@@ -1,0 +1,33 @@
+kind = "web"
+previewPath = "/"
+title = "FitIQ"
+version = "1.0.0"
+id = "artifacts/fitiq"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20237
+
+[services.development]
+run = "pnpm --filter @workspace/fitiq run dev"
+
+[services.production]
+serve = "static"
+publicDir = "artifacts/fitiq/dist/public"
+
+[services.production.build]
+args = [ "pnpm", "--filter", "@workspace/fitiq", "run", "build" ]
+
+[services.production.build.env]
+PORT = "20237"
+BASE_PATH = "/"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20237"
+BASE_PATH = "/"

@@ -1,0 +1,64 @@
+# FitIQ — Product & Build Prompt
+
+## Vision
+Build **FitIQ**, an AI-driven fitness platform with two distinct experiences living in one premium, dark, fintech-grade web app:
+
+1. **Chat with FitIQ** — a conversational coach the user talks to naturally, like messaging a real trainer.
+2. **Session Generator** — a fast, structured form where the user explicitly selects inputs and instantly gets a generated workout.
+
+The two pages serve two different moods: one is exploratory and human ("I'm not sure what to do today, help me think"), the other is decisive and fast ("I already know what I want, just build it"). Both must feel like they belong to the same premium product — dark navy/black background, neon green/cyan accents, glassmorphism cards, Space Grotesk + Inter typography, no default-looking form elements.
+
+---
+
+## Page 1 — "Chat with FitIQ"
+
+### Purpose
+Let the user describe, in their own words, what they want to train, what equipment they have, how experienced they are, and what their goal is — across one message or several — and have the bot extract that information conversationally, ask only for what's missing, and then present a generated session inline in the chat.
+
+### Behavior
+- Bot opens with a short, warm greeting and one open question (e.g. "What are we training today, and what have you got to work with?") — not a wall of questions at once.
+- As the user talks, the bot extracts: **target muscle(s)**, **equipment available**, **experience level**, **goal**. It should recognize casual phrasing ("just got dumbbells at home," "I'm pretty new to this," "trying to bulk up") without forcing rigid keywords.
+- If a required field is still missing after the user's message, the bot asks a single, specific follow-up — never more than one question at a time, never repeats a question the user already answered.
+- Once all fields are known, the bot replies with a natural-language intro line ("Got it — here's a beginner chest session with what you've got") followed by the same structured session cards used in the Session Generator: warm-up → main exercises → superset → cool-down, each with sets/reps, injury-risk note, and prehab tip.
+- The user can then continue the conversation naturally — "swap the second exercise," "make it harder," "I don't have that equipment" — and the bot regenerates or adjusts in place.
+- Conversation history stays visible and scrollable, like a normal chat thread (user bubble right-aligned, bot bubble left-aligned, both styled to match the dark theme — no default gray chat bubbles).
+
+### What it is NOT
+- Not a free-form AI chatbot answering arbitrary fitness trivia with no structure — every conversation should still converge on a structured session output.
+- Not powered by a paid external LLM API — extraction should be done with lightweight rule-based/keyword NLU (the same synonym-matching approach already built), so it works with zero API cost.
+
+---
+
+## Page 2 — "Session Generator"
+
+### Purpose
+A fast, form-first alternative for a user who already knows exactly what they want and doesn't want to type sentences.
+
+### Inputs (all explicit, no typing required unless the user wants to)
+1. **Body part(s)** — quick-pick chips across the full muscle taxonomy (Abs, Lower Back, Middle Back, Lats, Traps, Chest, Shoulders, Biceps, Triceps, Forearms, Quads, Hamstrings, Glutes, Calves, Abductors, Adductors, Neck), with an optional free-text override.
+2. **Equipment** — multi-select, plus a one-tap "Full commercial gym" toggle that auto-selects everything.
+3. **Experience level** — compact pill selector: Any / Beginner / Intermediate / Expert.
+4. **Goal** *(assumed from context — confirm if this should instead be something else)* — Weight Loss / Muscle Gain / Strength / Endurance / General Fitness, driving sets/reps/rest automatically.
+
+### Output
+Same structured session format as Chat: warm-up → main exercises → superset pairing → cool-down, each exercise card showing sets/reps, a specific injury-risk note, and a matching prehab tip — instantly, with one button press, no conversation needed.
+
+---
+
+## Shared design system
+- **Palette:** off-black background (`#0A0A0B`), card surfaces (`#16171A`), white (`#FFFFFF`) primary accent with silver (`#C9CACD`) secondary — a minimal, Apple-esque monochrome look. Functional colors stay muted: amber (`#E8A94D`) for risk callouts, soft blue-gray (`#9BA7B4`) for prehab tips.
+- **Type:** Space Grotesk for headings/logo, Inter for body copy.
+- **Components:** pill-shaped buttons and selectors, glass-bordered cards (subtle 1px white-tinted border, no harsh shadows), rounded corners (12–18px), no default Streamlit-gray widgets — every input restyled.
+- **Navigation:** a top-level switcher between "Chat with FitIQ" and "Session Generator" (tabs or a segmented control), both reachable in one click, no page reload feel.
+
+## Non-negotiables carried over from earlier feedback
+- Injury-risk text must be specific per exercise/muscle (no repeated generic line).
+- No horizontally-scrolling sliders — use compact pill/segmented controls.
+- Equipment selection must support a one-tap "full gym" shortcut.
+- Body-part selection must support both quick-pick chips and free-text natural language.
+- No "About this project" page cluttering the main experience.
+
+---
+
+## Open question before I build
+Please confirm: should **Goal** (Weight Loss / Muscle Gain / Strength / Endurance / General Fitness) be the fourth input on the Session Generator, or did you have something else in mind after "his level and..."?
