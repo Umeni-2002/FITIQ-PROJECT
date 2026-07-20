@@ -187,3 +187,4 @@ Make sure you are running `pnpm install` from the project root, not from inside 
 
 Check that `OPENAI_API_KEY` is exported and valid. The backend uses the NVIDIA API endpoint by default. If you want to use OpenAI directly, change the `baseURL` in `artifacts/api-server/src/lib/openai.ts`.
 # FITIQ-PROJECT
+# FITIQ-PROJECT
